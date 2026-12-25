@@ -227,7 +227,7 @@ CREATE OR REPLACE FUNCTION public.customer_register(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '[^0-9]', '', 'g');
@@ -290,7 +290,7 @@ CREATE OR REPLACE FUNCTION public.customer_login(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '[^0-9]', '', 'g');
@@ -332,7 +332,7 @@ CREATE OR REPLACE FUNCTION public.customer_update_profile(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '[^0-9]', '', 'g');
@@ -403,6 +403,12 @@ BEGIN
   END IF;
 
   SELECT id INTO v_customer_id FROM public.customers WHERE phone = v_phone;
+  IF v_customer_id IS NULL AND length(v_phone) >= 9 THEN
+    INSERT INTO public.customers (full_name, phone, address, pin_hash)
+    VALUES (trim(COALESCE(p_customer_name, 'Khách hàng')), v_phone, trim(COALESCE(p_delivery_address, '')), '')
+    ON CONFLICT (phone) DO UPDATE SET updated_at = NOW()
+    RETURNING id INTO v_customer_id;
+  END IF;
   v_order_code := 'BO-' || to_char(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DDHH24') || floor(100 + random() * 900)::INT::TEXT;
 
   INSERT INTO public.orders (
@@ -462,18 +468,19 @@ CREATE OR REPLACE FUNCTION public.customer_get_orders(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '[^0-9]', '', 'g');
   v_cust public.customers%ROWTYPE;
 BEGIN
-  SELECT * INTO v_cust FROM public.customers WHERE phone = v_phone;
-  IF NOT FOUND THEN
+  IF length(v_phone) < 9 THEN
     RETURN '[]'::jsonb;
   END IF;
-  IF v_cust.pin_hash <> '' AND crypt(COALESCE(p_pin_code, ''), v_cust.pin_hash) <> v_cust.pin_hash THEN
-    RAISE EXCEPTION 'Phiên đăng nhập không hợp lệ.';
+
+  SELECT * INTO v_cust FROM public.customers WHERE phone = v_phone;
+  IF FOUND AND v_cust.pin_hash <> '' AND crypt(COALESCE(p_pin_code, ''), v_cust.pin_hash) <> v_cust.pin_hash THEN
+    RAISE EXCEPTION 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại bằng SĐT và mã PIN.';
   END IF;
 
   RETURN COALESCE((
@@ -498,7 +505,7 @@ CREATE OR REPLACE FUNCTION public.customer_cancel_order(
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_phone TEXT := regexp_replace(COALESCE(p_phone, ''), '[^0-9]', '', 'g');
@@ -506,11 +513,8 @@ DECLARE
   v_updated INTEGER;
 BEGIN
   SELECT * INTO v_cust FROM public.customers WHERE phone = v_phone;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Tài khoản không tồn tại.';
-  END IF;
-  IF v_cust.pin_hash <> '' AND crypt(COALESCE(p_pin_code, ''), v_cust.pin_hash) <> v_cust.pin_hash THEN
-    RAISE EXCEPTION 'Xác thực không hợp lệ.';
+  IF FOUND AND v_cust.pin_hash <> '' AND crypt(COALESCE(p_pin_code, ''), v_cust.pin_hash) <> v_cust.pin_hash THEN
+    RAISE EXCEPTION 'Xác thực không hợp lệ. Vui lòng đăng nhập lại.';
   END IF;
 
   UPDATE public.orders

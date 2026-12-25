@@ -868,14 +868,18 @@
       badge.classList.add("hidden");
       return;
     }
-    const orders = await Store.getCustomerOrders(customer);
-    const activeCount = orders.filter(
-      (o) => o.status !== "completed" && o.status !== "cancelled"
-    ).length;
-    if (activeCount > 0) {
-      badge.textContent = String(activeCount);
-      badge.classList.remove("hidden");
-    } else {
+    try {
+      const orders = await Store.getCustomerOrders(customer);
+      const activeCount = orders.filter(
+        (o) => o.status !== "completed" && o.status !== "cancelled"
+      ).length;
+      if (activeCount > 0) {
+        badge.textContent = String(activeCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    } catch (_) {
       badge.classList.add("hidden");
     }
   }
@@ -897,7 +901,30 @@
       return;
     }
 
-    const orders = await Store.getCustomerOrders(customer);
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl p-6 text-center border border-stone-200 text-xs text-stone-500">
+        Đang tải danh sách đơn hàng của bạn...
+      </div>
+    `;
+
+    let orders = [];
+    try {
+      orders = await Store.getCustomerOrders(customer);
+    } catch (err) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 text-center border border-red-200 space-y-3">
+          <div class="text-2xl">⚠️</div>
+          <p class="text-sm font-bold text-red-700">Không tải được đơn hàng</p>
+          <p class="text-xs text-stone-600">${U.escapeHtml(err.message || "Vui lòng đăng nhập lại hoặc thử làm mới.")}</p>
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" data-open-customer-auth="login" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">
+              Đăng nhập lại
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
     state.myOrders = orders;
     if (orders.length === 0) {
       container.innerHTML = `

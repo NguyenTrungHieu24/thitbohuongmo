@@ -29,7 +29,17 @@
     weighOrder: null,
     titleFlashTimer: null,
     lastKnownOrderIds: new Set(),
+    hasAutoAdjustedDateFilter: false,
   };
+
+  function syncDateFilterButtonsUI() {
+    document.querySelectorAll(".date-filter-btn").forEach((b) => {
+      const active = b.dataset.dateFilter === state.dateFilter;
+      b.className = active
+        ? "date-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-700 text-white"
+        : "date-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200";
+    });
+  }
 
   function stopTitleFlash() {
     if (state.titleFlashTimer) {
@@ -176,6 +186,18 @@
         ? orders.filter((o) => !prevIds.has(o.id) && o.status === "new")
         : [];
       state.lastKnownOrderIds = new Set(orders.map((o) => o.id));
+
+      // Nếu lần đầu vào quản trị mà hôm nay chưa có đơn nhưng ngày khác (VD: Ngày mai) có đơn -> tự chuyển sang "Tất cả ngày" để thấy ngay
+      if (!state.hasAutoAdjustedDateFilter && state.dateFilter === "today" && orders.length > 0) {
+        const today = U.getTodayISO();
+        const hasToday = orders.some((o) => o.delivery_date === today);
+        if (!hasToday) {
+          state.dateFilter = "all";
+          syncDateFilterButtonsUI();
+        }
+        state.hasAutoAdjustedDateFilter = true;
+      }
+
       applyShopSettingsUI();
 
       updateNewOrderBadge();
@@ -323,11 +345,25 @@
 
     const listEl = document.getElementById("admin-orders-list");
     if (filtered.length === 0) {
-      listEl.innerHTML = `
-        <div class="bg-white rounded-2xl p-10 text-center border border-stone-200 text-stone-400 text-sm">
-          Không có đơn hàng nào khớp bộ lọc hiện tại.
-        </div>
-      `;
+      const otherOrdersCount = state.orders.length;
+      if (state.dateFilter !== "all" && otherOrdersCount > 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-amber-200 space-y-3">
+            <div class="text-2xl">📅</div>
+            <p class="text-sm font-bold text-stone-800">Không có đơn giao cho bộ lọc ngày đang chọn</p>
+            <p class="text-xs text-stone-500">Hiện đang có <strong>${otherOrdersCount} đơn hàng</strong> ở các ngày khác (VD: Ngày mai).</p>
+            <button type="button" data-show-all-dates="1" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-xs">
+              Xem tất cả ${otherOrdersCount} đơn hàng →
+            </button>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-stone-200 text-stone-400 text-sm">
+            Không có đơn hàng nào khớp bộ lọc hiện tại.
+          </div>
+        `;
+      }
       return;
     }
 
@@ -1262,6 +1298,16 @@
 
     // Thao tác trên từng dòng đơn hàng
     document.getElementById("admin-orders-list").addEventListener("click", async (e) => {
+      const showAllBtn = e.target.closest("[data-show-all-dates]");
+      if (showAllBtn) {
+        state.dateFilter = "all";
+        state.statusFilter = "all";
+        document.getElementById("admin-date-picker").value = "";
+        syncDateFilterButtonsUI();
+        renderOrdersPanel();
+        return;
+      }
+
       const copyBtn = e.target.closest("[data-copy-ship]");
       if (copyBtn) {
         const o = state.orders.find((ord) => ord.id === copyBtn.dataset.copyShip);
