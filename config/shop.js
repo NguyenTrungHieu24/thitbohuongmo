@@ -43,7 +43,7 @@ window.SHOP_CONFIG = {
     "Để nguyên tảng",
   ],
   deliverySlots: [
-    "Sáng sớm (06:00 - 09:00)",
+    "Sáng sớm (05:00 - 09:00)",
     "Buổi sáng (09:00 - 11:30)",
     "Buổi trưa (11:30 - 14:00)",
     "Buổi chiều (14:00 - 18:30)",

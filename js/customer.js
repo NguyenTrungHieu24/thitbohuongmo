@@ -930,8 +930,8 @@
       container.innerHTML = `
         <div class="bg-white rounded-2xl p-8 text-center border border-stone-200 space-y-2">
           <div class="text-3xl">🥩</div>
-          <p class="text-sm font-semibold text-stone-700">Bạn chưa có đơn đặt thịt nào</p>
-          <p class="text-xs text-stone-400">Hãy chọn các phần thịt tươi ngon ở mục Đặt thịt nhé!</p>
+          <p class="text-sm font-semibold text-stone-700">Chưa có đơn đặt thịt nào cho SĐT ${U.escapeHtml(customer.phone || "")}</p>
+          <p class="text-xs text-stone-400">Hãy chọn các phần thịt tươi ngon ở mục Đặt thịt nhé! (Nếu bạn đặt bằng SĐT khác, hãy đổi tài khoản để xem.)</p>
         </div>
       `;
       return;

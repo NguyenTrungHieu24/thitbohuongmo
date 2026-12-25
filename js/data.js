@@ -681,6 +681,26 @@ window.BeefStore = (() => {
     );
   }
 
+  async function ensureSupabaseCustomerSynced(customer) {
+    if (!isSupabaseMode() || !customer) return;
+    const cleanPhone = window.BeefUtils.normalizePhone(customer.phone);
+    const cleanName = String(customer.full_name || "").trim();
+    const cleanAddr = String(customer.address || "").trim();
+    if (!window.BeefUtils.isValidPhone(cleanPhone) || cleanName.length < 2 || cleanAddr.length < 4) {
+      return;
+    }
+    try {
+      await supabaseClient.rpc("customer_register", {
+        p_full_name: cleanName,
+        p_phone: cleanPhone,
+        p_address: cleanAddr,
+        p_pin_code: customer.session_pin || "",
+      });
+    } catch (_) {
+      // Bỏ qua nếu SĐT đã tồn tại trong Supabase
+    }
+  }
+
   async function getCustomerOrders(customer) {
     const phone = typeof customer === "string" ? customer : customer?.phone;
     const pin = typeof customer === "object" ? customer?.session_pin || "" : "";
@@ -688,12 +708,25 @@ window.BeefStore = (() => {
     if (!cleanPhone) return [];
 
     if (isSupabaseMode()) {
-      const { data, error } = await supabaseClient.rpc("customer_get_orders", {
+      let { data, error } = await supabaseClient.rpc("customer_get_orders", {
         p_phone: cleanPhone,
         p_pin_code: pin,
       });
       if (error) throw new Error(error.message);
-      return Array.isArray(data) ? data : [];
+      let list = Array.isArray(data) ? data : [];
+
+      // Nếu khách từng tạo tài khoản ở chế độ cục bộ trước khi nối Supabase -> tự đồng bộ hồ sơ lên Supabase rồi tải lại đơn ngay
+      if (list.length === 0 && typeof customer === "object" && customer?.full_name) {
+        await ensureSupabaseCustomerSynced(customer);
+        const retry = await supabaseClient.rpc("customer_get_orders", {
+          p_phone: cleanPhone,
+          p_pin_code: pin,
+        });
+        if (!retry.error && Array.isArray(retry.data)) {
+          list = retry.data;
+        }
+      }
+      return list;
     }
 
     const all = await getOrders();
@@ -718,6 +751,15 @@ window.BeefStore = (() => {
     }
 
     if (isSupabaseMode()) {
+      // Đảm bảo hồ sơ khách hàng luôn tồn tại trên Supabase để xem lại được đơn ngay sau khi đặt
+      const currentCust = getCurrentCustomer();
+      await ensureSupabaseCustomerSynced({
+        full_name: payload.customer_name,
+        phone: payload.customer_phone,
+        address: deliveryAddress,
+        session_pin: currentCust?.session_pin || "",
+      });
+
       const { data, error } = await supabaseClient.rpc("customer_create_order", {
         p_customer_phone: window.BeefUtils.normalizePhone(payload.customer_phone),
         p_customer_name: String(payload.customer_name || "").trim(),
