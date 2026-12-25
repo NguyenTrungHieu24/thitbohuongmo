@@ -17,11 +17,11 @@ window.SHOP_CONFIG = {
   },
 
   // 2. Thông tin mặc định ban đầu (sau khi đăng nhập /admin, Chủ shop có thể tự sửa ngay trên app)
-  shopName: "Thịt Bò Tươi Sạch",
-  tagline: "Bò tươi mổ sáng mỗi ngày • Cân đủ • Thái theo yêu cầu",
-  phone: "",
-  zaloUrl: "",
-  address: "",
+  shopName: "Thịt Bò Tươi Hương Mơ",
+  tagline: "Ngã tư Quỹ Nhất • Bò tươi mổ sáng mỗi ngày • Thái theo yêu cầu",
+  phone: "0982649485",
+  zaloUrl: "https://zalo.me/0982649485",
+  address: "Ngã tư Quỹ Nhất",
   openHours: "05:30 - 19:00 hằng ngày",
 
   // 3. Ngân hàng nhận chuyển khoản VietQR (sửa được ngay trong tab Cài đặt của Chủ shop)

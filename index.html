@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Đặt Thịt Bò Tươi Sạch - Quét QR Đặt Ngay</title>
+  <title>Thịt Bò Tươi Hương Mơ - Ngã tư Quỹ Nhất</title>
   <meta name="theme-color" content="#9b1c22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Thịt Bò Tươi" />
+  <meta name="apple-mobile-web-app-title" content="Bò Hương Mơ" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192.png" />
@@ -49,10 +49,8 @@
         <img src="assets/icons/icon-192.png" alt="Logo"
           class="w-9 h-9 rounded-xl shadow-xs shrink-0 border border-white/20" />
         <div class="min-w-0">
-          <h1 id="shop-name-header" class="font-extrabold text-sm sm:text-base truncate leading-tight">Thịt Bò Tươi Sạch
-          </h1>
-          <p id="shop-tagline-header" class="text-[11px] text-white/80 truncate mt-0.5">Bò tươi mổ sáng mỗi ngày • Thái
-            theo yêu cầu</p>
+          <h1 id="shop-name-header" class="font-extrabold text-sm sm:text-base truncate leading-tight">Thịt Bò Tươi Hương Mơ</h1>
+          <p id="shop-tagline-header" class="text-[11px] text-white/85 truncate mt-0.5">Ngã tư Quỹ Nhất • Bò tươi mổ sáng mỗi ngày</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -69,6 +67,24 @@
           title="Gọi chủ cửa hàng">
           <span>📞</span>
         </a>
+      </div>
+    </div>
+
+    <!-- Thanh nhận diện địa chỉ & hotline cửa hàng (hiển thị ngay khi khách quét mã QR) -->
+    <div id="shop-identity-bar" class="bg-brand-800/95 border-t border-white/10">
+      <div class="max-w-lg mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] text-white/95">
+        <div class="truncate flex items-center gap-1.5 min-w-0">
+          <span>📍</span>
+          <span id="bar-shop-address" class="font-semibold truncate">Ngã tư Quỹ Nhất</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="bar-shop-phone" href="tel:0982649485" class="font-bold text-amber-200 hover:text-white inline-flex items-center gap-1">
+            <span>📞</span><span id="bar-shop-phone-text">0982649485</span>
+          </a>
+          <a id="bar-shop-zalo" href="https://zalo.me/0982649485" target="_blank" class="px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white font-bold">
+            Zalo
+          </a>
+        </div>
       </div>
     </div>
 
@@ -271,7 +287,7 @@
         <div
           class="w-12 h-12 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-2xl mb-2">
           🥩</div>
-        <h2 id="auth-shop-name" class="text-lg font-extrabold text-stone-900">Thịt Bò Tươi Sạch</h2>
+        <h2 id="auth-shop-name" class="text-lg font-extrabold text-stone-900">Thịt Bò Tươi Hương Mơ</h2>
         <p id="auth-subtitle" class="text-xs text-stone-500 mt-0.5">Chọn chế độ đăng nhập phù hợp với bạn</p>
       </div>
 

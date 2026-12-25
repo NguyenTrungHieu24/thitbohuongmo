@@ -57,15 +57,29 @@ window.BeefStore = (() => {
     const cfg = window.SHOP_CONFIG || {};
     const bank = cfg.bank || {};
     return {
-      shop_name: cfg.shopName || "Thịt Bò Tươi Sạch",
-      tagline: cfg.tagline || "Bò tươi mổ sáng mỗi ngày • Cân đủ • Thái theo yêu cầu",
-      phone: cfg.phone || "",
-      zalo_url: cfg.zaloUrl || "",
-      address: cfg.address || "",
+      shop_name: cfg.shopName || "Thịt Bò Tươi Hương Mơ",
+      tagline: cfg.tagline || "Ngã tư Quỹ Nhất • Bò tươi mổ sáng mỗi ngày • Thái theo yêu cầu",
+      phone: cfg.phone || "0982649485",
+      zalo_url: cfg.zaloUrl || "https://zalo.me/0982649485",
+      address: cfg.address || "Ngã tư Quỹ Nhất",
       open_hours: cfg.openHours || "05:30 - 19:00 hằng ngày",
       bank_id: bank.bankId || "MB",
       bank_account_no: bank.accountNo || "",
       bank_account_name: bank.accountName || "",
+    };
+  }
+
+  function mergeShopSettings(defaults, stored) {
+    if (!stored || typeof stored !== "object") return defaults;
+    return {
+      ...defaults,
+      ...stored,
+      shop_name: stored.shop_name || defaults.shop_name,
+      tagline: stored.tagline || defaults.tagline,
+      phone: stored.phone || defaults.phone,
+      zalo_url: stored.zalo_url || (stored.phone ? `https://zalo.me/${stored.phone}` : defaults.zalo_url),
+      address: stored.address || defaults.address,
+      open_hours: stored.open_hours || defaults.open_hours,
     };
   }
 
@@ -77,11 +91,11 @@ window.BeefStore = (() => {
         .select("*")
         .eq("id", 1)
         .maybeSingle();
-      if (!error && data) return { ...defaults, ...data };
+      if (!error && data) return mergeShopSettings(defaults, data);
       return defaults;
     }
     const stored = readLocal(STORAGE_KEYS.SHOP_SETTINGS, null);
-    return stored ? { ...defaults, ...stored } : defaults;
+    return mergeShopSettings(defaults, stored);
   }
 
   async function saveShopSettings(settings) {
@@ -118,11 +132,13 @@ window.BeefStore = (() => {
   function getDefaultShowcase() {
     return {
       enabled: true,
+      updated_at: "",
+      updated_date: "",
       hero: {
-        badge: "🔥 BÒ TƯƠI MỔ SÁNG 5H00 • TRƯNG BÀY TẠI QUẦY",
-        title: "Thịt Bò Tươi Sạch — Pha Lóc Mỗi Sáng",
+        badge: "🔥 THỊT BÒ TƯƠI HƯƠNG MƠ • NGÃ TƯ QUỸ NHẤT",
+        title: "Thịt Bò Tươi Mổ Sáng Mỗi Ngày",
         subtitle:
-          "100% bò tươi trong ngày, không đông lạnh, cân đủ từng lạng & thái theo yêu cầu.",
+          "100% bò tươi trong ngày, cân đủ từng lạng & thái theo yêu cầu. Hotline/Zalo: 0982649485.",
         image_url: "assets/images/showcase-hero.svg",
       },
       items: [
@@ -171,6 +187,8 @@ window.BeefStore = (() => {
       : defaults.items;
     return {
       enabled: raw.enabled !== false,
+      updated_at: String(raw.updated_at || ""),
+      updated_date: String(raw.updated_date || ""),
       hero,
       items,
     };
@@ -190,8 +208,16 @@ window.BeefStore = (() => {
     return normalizeShowcase(stored);
   }
 
-  async function saveShowcase(showcase) {
+  async function saveShowcase(showcase, options = {}) {
+    const markUpdated = options.markUpdated !== false;
     const clean = normalizeShowcase(showcase);
+    if (markUpdated) {
+      clean.updated_at = new Date().toISOString();
+      clean.updated_date = window.BeefUtils.getTodayISO();
+    } else {
+      clean.updated_at = "";
+      clean.updated_date = "";
+    }
     if (isSupabaseMode()) {
       const { error } = await supabaseClient
         .from("shop_settings")
@@ -204,7 +230,7 @@ window.BeefStore = (() => {
   }
 
   async function resetShowcaseToDemo() {
-    return await saveShowcase(getDefaultShowcase());
+    return await saveShowcase(getDefaultShowcase(), { markUpdated: false });
   }
 
   function getDefaultDemoProducts() {
@@ -906,6 +932,33 @@ window.BeefStore = (() => {
     return () => window.removeEventListener("storage", handler);
   }
 
+  function subscribeStorefront(onChange) {
+    if (isSupabaseMode()) {
+      const channel = supabaseClient
+        .channel("storefront-realtime-prod")
+        .on("postgres_changes", { event: "*", schema: "public", table: "shop_settings" }, () =>
+          onChange("shop_settings")
+        )
+        .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () =>
+          onChange("products")
+        )
+        .subscribe();
+      return () => supabaseClient.removeChannel(channel);
+    }
+
+    const handler = (event) => {
+      if (
+        event.key === STORAGE_KEYS.SHOWCASE ||
+        event.key === STORAGE_KEYS.SHOP_SETTINGS ||
+        event.key === STORAGE_KEYS.PRODUCTS
+      ) {
+        onChange(event.key);
+      }
+    };
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
+  }
+
   // ==========================================================================
   // 4. TÀI KHOẢN CHỦ CỬA HÀNG (TÁCH BIỆT HOÀN TOÀN — KHÔNG CÓ MẬT KHẨU DEMO)
   // ==========================================================================
@@ -1166,6 +1219,7 @@ window.BeefStore = (() => {
     updateOrderActualWeights,
     cancelCustomerOrder,
     subscribeOrders,
+    subscribeStorefront,
     hasLocalOwnerAccount,
     setupLocalOwnerAccount,
     getAdminSession,

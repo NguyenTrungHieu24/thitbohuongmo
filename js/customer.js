@@ -20,7 +20,26 @@
     activeTab: "menu",
     authRole: "customer", // 'customer' | 'owner'
     pendingCheckoutAfterLogin: false,
+    lastStorefrontSyncAt: 0,
   };
+
+  async function refreshStorefrontData(force = false, showNotice = false) {
+    const now = Date.now();
+    if (!force && now - state.lastStorefrontSyncAt < 5000) return;
+    state.lastStorefrontSyncAt = now;
+    try {
+      const prevShowcaseAt = state.showcase?.updated_at || "";
+      await Promise.all([loadShopSettings(), loadShowcase(), loadProducts()]);
+      applyShopBranding();
+      renderShowcase();
+      renderProducts();
+      if (showNotice) {
+        U.showToast("✓ Đã cập nhật ảnh & thực đơn mới nhất của cửa hàng!");
+      } else if (prevShowcaseAt && state.showcase?.updated_at && state.showcase.updated_at !== prevShowcaseAt) {
+        U.showToast("📸 Cửa hàng vừa cập nhật ảnh thịt tươi mới hôm nay!");
+      }
+    } catch (_) {}
+  }
 
   // ==========================================================================
   // KHỞI TẠO ỨNG DỤNG
@@ -52,7 +71,7 @@
       openAuthModal({ role: "customer", mode: "login" });
     }
 
-    // Tự động cập nhật nếu chủ shop vừa đổi giá / trạng thái đơn ở tab khác hoặc Supabase Realtime
+    // Tự động cập nhật ngay khi chủ shop đăng ảnh mới mỗi ngày / đổi giá / cập nhật đơn
     Store.subscribeOrders(async () => {
       if (state.activeTab === "orders") {
         await renderMyOrders();
@@ -60,17 +79,18 @@
       await loadMyOrdersBadge();
     });
 
-    window.addEventListener("storage", async (e) => {
-      if (e.key === Store.STORAGE_KEYS.PRODUCTS) {
-        await loadProducts();
-        renderProducts();
-      } else if (e.key === Store.STORAGE_KEYS.SHOP_SETTINGS) {
-        await loadShopSettings();
-        applyShopBranding();
-      } else if (e.key === Store.STORAGE_KEYS.SHOWCASE) {
-        await loadShowcase();
-        renderShowcase();
+    Store.subscribeStorefront(async () => {
+      await refreshStorefrontData(true, false);
+    });
+
+    // Mỗi khi khách mở lại App từ màn hình chính (sang ngày mới hoặc quay lại tab) -> tự tải ảnh & giá mới nhất
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        refreshStorefrontData(false, false);
       }
+    });
+    window.addEventListener("online", () => {
+      refreshStorefrontData(true, false);
     });
   }
 
@@ -107,7 +127,7 @@
         <div class="space-y-2">
           <div class="flex items-center justify-between px-0.5">
             <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700 flex items-center gap-1.5">
-              <span>📸</span><span>Trưng bày thịt tươi tại quầy</span>
+              <span>📸</span><span>Ảnh thịt tươi tại quầy</span>
             </h2>
             <span class="text-[11px] text-stone-400">Chạm ảnh để xem lớn</span>
           </div>
@@ -145,7 +165,42 @@
       `
       : "";
 
+    const todayISO = U.getTodayISO();
+    const isUpdatedToday = Boolean(sc.updated_date && sc.updated_date === todayISO);
+    const timeSuffix = sc.updated_at ? ` • ${U.formatTimeVN(sc.updated_at)}` : "";
+    let dateBadgeHtml = "";
+    if (isUpdatedToday) {
+      dateBadgeHtml = `
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Ảnh thật hôm nay (${U.escapeHtml(U.formatDateShort(sc.updated_date))}${U.escapeHtml(timeSuffix)})</span>
+        </span>
+      `;
+    } else if (sc.updated_date) {
+      dateBadgeHtml = `
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-full">
+          <span>📅</span>
+          <span>Cập nhật ngày ${U.escapeHtml(U.formatDateVN(sc.updated_date))}${U.escapeHtml(timeSuffix)}</span>
+        </span>
+      `;
+    } else {
+      dateBadgeHtml = `
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-700 bg-white border border-stone-200 px-2.5 py-1 rounded-full">
+          <span>📅</span>
+          <span>Trưng bày hôm nay (${U.escapeHtml(U.formatDateVN(todayISO))})</span>
+        </span>
+      `;
+    }
+
     container.innerHTML = `
+      <!-- Thanh ngày cập nhật ảnh mới nhất -->
+      <div class="flex items-center justify-between gap-2">
+        ${dateBadgeHtml}
+        <button type="button" data-refresh-storefront="1" class="shrink-0 text-[11px] font-bold text-brand-700 bg-white hover:bg-brand-50 border border-stone-200 px-2.5 py-1 rounded-full transition">
+          ↻ Xem ảnh mới
+        </button>
+      </div>
+
       <!-- Banner trưng bày chính -->
       <div
         data-showcase-hero-zoom="1"
@@ -204,6 +259,21 @@
     const phoneEl = document.getElementById("shop-info-phone");
     phoneEl.textContent = phone || "Chưa cập nhật";
     phoneEl.href = phone ? `tel:${phone}` : "#";
+
+    const barAddr = document.getElementById("bar-shop-address");
+    const barPhone = document.getElementById("bar-shop-phone");
+    const barPhoneText = document.getElementById("bar-shop-phone-text");
+    const barZalo = document.getElementById("bar-shop-zalo");
+    if (barAddr) barAddr.textContent = address || "Đang cập nhật";
+    if (barPhone && barPhoneText) {
+      barPhone.href = phone ? `tel:${phone}` : "#";
+      barPhoneText.textContent = phone || "";
+      barPhone.classList.toggle("hidden", !phone);
+    }
+    if (barZalo) {
+      barZalo.href = zalo;
+      barZalo.classList.toggle("hidden", !phone);
+    }
 
     const contactRow = document.getElementById("success-contact-row");
     const sCall = document.getElementById("success-call-link");
@@ -954,8 +1024,13 @@
       openAuthModal({ role: "owner" });
     });
 
-    // Click phóng to ảnh trưng bày trang chủ
+    // Click phóng to ảnh trưng bày trang chủ hoặc bấm làm mới ảnh mới nhất
     document.getElementById("home-showcase")?.addEventListener("click", (e) => {
+      const refreshBtn = e.target.closest("[data-refresh-storefront]");
+      if (refreshBtn) {
+        refreshStorefrontData(true, true);
+        return;
+      }
       const heroBox = e.target.closest("[data-showcase-hero-zoom]");
       if (heroBox && state.showcase?.hero) {
         const h = state.showcase.hero;

@@ -1,7 +1,7 @@
 {
-  "name": "Quản Lý Cửa Hàng Thịt Bò",
-  "short_name": "QL Thịt Bò",
-  "description": "Trang quản trị dành cho chủ cửa hàng: xem đơn giờ cao điểm, tổng số kg, doanh thu & chỉnh giá ảnh thịt.",
+  "name": "Quản Lý Thịt Bò Hương Mơ",
+  "short_name": "QL Hương Mơ",
+  "description": "Trang quản trị riêng của Chủ cửa hàng Thịt Bò Tươi Hương Mơ: xem đơn giờ cao điểm, tổng số kg, doanh thu & cập nhật ảnh thịt tươi mỗi ngày.",
   "start_url": "./admin.html",
   "scope": "./",
   "display": "standalone",

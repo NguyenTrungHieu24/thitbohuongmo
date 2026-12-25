@@ -1,7 +1,7 @@
 {
-  "name": "Thịt Bò Tươi Sạch - Đặt Hàng Nhanh",
-  "short_name": "Thịt Bò Tươi",
-  "description": "Đặt thịt bò tươi sạch mổ sáng mỗi ngày, chọn số kg & kiểu thái theo yêu cầu.",
+  "name": "Thịt Bò Tươi Hương Mơ - Ngã tư Quỹ Nhất",
+  "short_name": "Bò Hương Mơ",
+  "description": "Cửa hàng Thịt Bò Tươi Hương Mơ (Ngã tư Quỹ Nhất • 0982649485). Ảnh thịt tươi cập nhật mỗi ngày, đặt hàng nhanh giao tận nơi.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

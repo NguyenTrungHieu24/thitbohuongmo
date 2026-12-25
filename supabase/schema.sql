@@ -31,11 +31,11 @@ $$;
 -- 2. Bảng cấu hình cửa hàng
 CREATE TABLE IF NOT EXISTS public.shop_settings (
   id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  shop_name TEXT NOT NULL DEFAULT 'Cửa Hàng Thịt Bò Tươi Sạch',
-  tagline TEXT NOT NULL DEFAULT 'Bò tươi mổ sáng mỗi ngày • Cân đủ • Thái theo yêu cầu',
-  phone TEXT NOT NULL DEFAULT '',
-  zalo_url TEXT NOT NULL DEFAULT '',
-  address TEXT NOT NULL DEFAULT '',
+  shop_name TEXT NOT NULL DEFAULT 'Thịt Bò Tươi Hương Mơ',
+  tagline TEXT NOT NULL DEFAULT 'Ngã tư Quỹ Nhất • Bò tươi mổ sáng mỗi ngày • Thái theo yêu cầu',
+  phone TEXT NOT NULL DEFAULT '0982649485',
+  zalo_url TEXT NOT NULL DEFAULT 'https://zalo.me/0982649485',
+  address TEXT NOT NULL DEFAULT 'Ngã tư Quỹ Nhất',
   open_hours TEXT NOT NULL DEFAULT '05:30 - 19:00 hằng ngày',
   bank_id TEXT NOT NULL DEFAULT 'MB',
   bank_account_no TEXT NOT NULL DEFAULT '',

@@ -712,6 +712,25 @@
     const hero = sc.hero || {};
     const items = Array.isArray(sc.items) ? sc.items : [];
 
+    const statusBanner = document.getElementById("sc-daily-status-banner");
+    if (statusBanner) {
+      const today = U.getTodayISO();
+      const timeSuffix = sc.updated_at ? ` lúc ${U.formatTimeVN(sc.updated_at)}` : "";
+      if (sc.updated_date === today) {
+        statusBanner.className =
+          "rounded-xl px-3.5 py-2.5 text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900";
+        statusBanner.textContent = `✓ Đã cập nhật ảnh thật cho Hôm nay (${U.formatDateShort(today)}${timeSuffix}) — khách mở app sẽ thấy ngay ảnh ngày hôm nay!`;
+      } else if (sc.updated_date) {
+        statusBanner.className =
+          "rounded-xl px-3.5 py-2.5 text-xs font-semibold border bg-amber-50 border-amber-200 text-amber-900";
+        statusBanner.textContent = `📅 Lần cập nhật ảnh gần nhất: ${U.formatDateVN(sc.updated_date)}${timeSuffix}. Chụp ảnh mới sáng nay để trang chủ tự chuyển sang ngày hôm nay!`;
+      } else {
+        statusBanner.className =
+          "rounded-xl px-3.5 py-2.5 text-xs font-semibold border bg-stone-50 border-stone-200 text-stone-700";
+        statusBanner.textContent = `📸 Đang dùng ảnh demo ban đầu. Bấm "Chụp ảnh bìa thật" hoặc bấm vào từng ảnh bên dưới để cập nhật ảnh thịt tươi hôm nay (${U.formatDateVN(today)}).`;
+      }
+    }
+
     document.getElementById("sc-enabled-toggle").checked = sc.enabled !== false;
     document.getElementById("sc-hero-preview").src =
       hero.image_url || "assets/images/showcase-hero.svg";
@@ -785,6 +804,7 @@
           image_url: url,
         },
       });
+      renderShowcasePanel();
       statusEl.textContent = `✓ Đã lưu ảnh bìa thật lên trang chủ (nén gọn còn ${sizeKB} KB).`;
       U.showToast("Đã cập nhật ảnh bìa trưng bày thật trên trang chủ!");
     } catch (err) {
