@@ -150,6 +150,7 @@ ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 -- Xóa policy cũ nếu chạy lại file
 DROP POLICY IF EXISTS "Admins read own membership" ON public.shop_admins;
 DROP POLICY IF EXISTS "Anyone can read shop settings" ON public.shop_settings;
+DROP POLICY IF EXISTS "Only admin can insert shop settings" ON public.shop_settings;
 DROP POLICY IF EXISTS "Only admin can update shop settings" ON public.shop_settings;
 DROP POLICY IF EXISTS "Anyone can view products" ON public.products;
 DROP POLICY IF EXISTS "Only admin can insert products" ON public.products;
@@ -168,6 +169,8 @@ CREATE POLICY "Admins read own membership" ON public.shop_admins
 -- shop_settings: khách đọc công khai, chỉ Chủ shop sửa
 CREATE POLICY "Anyone can read shop settings" ON public.shop_settings
   FOR SELECT USING (TRUE);
+CREATE POLICY "Only admin can insert shop settings" ON public.shop_settings
+  FOR INSERT WITH CHECK (public.is_shop_admin());
 CREATE POLICY "Only admin can update shop settings" ON public.shop_settings
   FOR UPDATE USING (public.is_shop_admin()) WITH CHECK (public.is_shop_admin());
 
@@ -521,6 +524,16 @@ BEGIN
   RETURN TRUE;
 END;
 $$;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.shop_settings TO anon, authenticated;
+GRANT SELECT ON public.products TO anon, authenticated;
+GRANT SELECT ON public.shop_admins TO authenticated;
+GRANT INSERT, UPDATE ON public.shop_settings TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.products TO authenticated;
+GRANT SELECT ON public.customers TO authenticated;
+GRANT SELECT, UPDATE ON public.orders TO authenticated;
+GRANT SELECT, UPDATE ON public.order_items TO authenticated;
 
 GRANT EXECUTE ON FUNCTION public.customer_register(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.customer_login(TEXT, TEXT) TO anon, authenticated;

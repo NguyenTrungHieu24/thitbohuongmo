@@ -11,8 +11,8 @@
 window.SHOP_CONFIG = {
   // 1. Kết nối Supabase Online (bắt buộc để khách & chủ shop dùng chung trên nhiều điện thoại)
   supabase: {
-    url: "",
-    anonKey: "",
+    url: "https://klrqgczavazyiupyfmvh.supabase.co",
+    anonKey: "sb_publishable_T0U5lQSSVhNZSwhF0y3bxw_9GbZrtnq",
     storageBucket: "beef-images",
   },
 
