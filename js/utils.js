@@ -178,25 +178,80 @@ window.BeefUtils = (() => {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || "")}`;
   }
 
+  function vibrateDevice(pattern = [250, 120, 250, 120, 350]) {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
+  async function requestNotificationPermission() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      return "unsupported";
+    }
+    if (Notification.permission === "granted") return "granted";
+    if (Notification.permission === "denied") return "denied";
+    try {
+      return await Notification.requestPermission();
+    } catch (_) {
+      return Notification.permission || "default";
+    }
+  }
+
+  async function showSystemNotification({ title, body, url = "./admin.html", tag = "beef-new-order" }) {
+    if (typeof window === "undefined" || !("Notification" in window)) return false;
+    if (Notification.permission !== "granted") return false;
+
+    const options = {
+      body: body || "Mở trang quản trị để xem chi tiết đơn hàng.",
+      icon: "assets/icons/admin-icon-192.png",
+      badge: "assets/icons/admin-icon-192.png",
+      vibrate: [250, 120, 250, 120, 350],
+      requireInteraction: true,
+      renotify: true,
+      tag,
+      data: { url },
+    };
+
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, options);
+          return true;
+        }
+      }
+      const n = new Notification(title, options);
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function playNewOrderChime() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
-      const notes = [880, 1174.66];
+      const notes = [880, 1174.66, 1318.51];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        const start = ctx.currentTime + idx * 0.14;
+        const start = ctx.currentTime + idx * 0.13;
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(start);
-        osc.stop(start + 0.26);
+        osc.stop(start + 0.3);
       });
     } catch (_) {
       // Trình duyệt chặn tự phát âm thanh khi chưa tương tác
@@ -276,6 +331,9 @@ window.BeefUtils = (() => {
     hashText,
     copyToClipboard,
     buildMapsUrl,
+    vibrateDevice,
+    requestNotificationPermission,
+    showSystemNotification,
     playNewOrderChime,
     showToast,
     downloadCsv,

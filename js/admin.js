@@ -27,7 +27,78 @@
     revPeriod: "all", // 'today' | '7days' | 'month' | 'all' | 'custom'
     soundEnabled: true,
     weighOrder: null,
+    titleFlashTimer: null,
+    lastKnownOrderIds: new Set(),
   };
+
+  function stopTitleFlash() {
+    if (state.titleFlashTimer) {
+      clearInterval(state.titleFlashTimer);
+      state.titleFlashTimer = null;
+    }
+    const name = state.shopSettings?.shop_name || CFG.shopName;
+    const newCount = state.orders.filter((o) => o.status === "new").length;
+    document.title = newCount > 0 ? `(${newCount}) Quản Lý - ${name}` : `Quản Lý - ${name}`;
+  }
+
+  function startTitleFlash(newCount) {
+    stopTitleFlash();
+    const baseName = state.shopSettings?.shop_name || CFG.shopName;
+    const normalTitle = `(${newCount}) Quản Lý - ${baseName}`;
+    const alertTitle = `🔔 (${newCount}) ĐƠN MỚI! — ${baseName}`;
+    let tick = false;
+    document.title = alertTitle;
+    state.titleFlashTimer = setInterval(() => {
+      tick = !tick;
+      document.title = tick ? normalTitle : alertTitle;
+    }, 1100);
+  }
+
+  function syncNotifBanner() {
+    const banner = document.getElementById("notif-permission-banner");
+    if (!banner) return;
+    if (
+      typeof window === "undefined" ||
+      !("Notification" in window) ||
+      Notification.permission !== "default" ||
+      sessionStorage.getItem("beef_admin_notif_dismissed") === "1"
+    ) {
+      banner.classList.add("hidden");
+    } else {
+      banner.classList.remove("hidden");
+    }
+  }
+
+  async function triggerNewOrderAlert(newestOrder) {
+    const newCount = state.orders.filter((o) => o.status === "new").length || 1;
+    if (state.soundEnabled) {
+      U.playNewOrderChime();
+      U.vibrateDevice([250, 120, 250, 120, 350]);
+    }
+
+    startTitleFlash(newCount);
+
+    const shopName = state.shopSettings?.shop_name || CFG.shopName;
+    const toastMsg = newestOrder
+      ? `🔔 Đơn mới #${newestOrder.order_code}: ${newestOrder.customer_name} (${newestOrder.total_kg}kg • ${U.formatVND(newestOrder.total_amount)})`
+      : "🔔 Có đơn đặt thịt bò mới!";
+    U.showToast(toastMsg, "warning");
+
+    if (state.soundEnabled) {
+      const notifTitle = newestOrder
+        ? `🔔 Đơn mới #${newestOrder.order_code} — ${shopName}`
+        : `🔔 Có đơn thịt bò mới — ${shopName}`;
+      const notifBody = newestOrder
+        ? `👤 ${newestOrder.customer_name} (${newestOrder.customer_phone}) • ${newestOrder.total_kg} kg • ${U.formatVND(newestOrder.total_amount)} • Giao: ${U.formatDateVN(newestOrder.delivery_date)}`
+        : "Bấm để xem và xử lý đơn hàng ngay!";
+      await U.showSystemNotification({
+        title: notifTitle,
+        body: notifBody,
+        url: "./admin.html",
+        tag: newestOrder ? `order-${newestOrder.id}` : "beef-new-order",
+      });
+    }
+  }
 
   async function init() {
     state.shopSettings = await Store.getShopSettings();
@@ -82,6 +153,7 @@
   function showAdminApp() {
     document.getElementById("admin-login-screen").classList.add("hidden");
     document.getElementById("admin-app").classList.remove("hidden");
+    syncNotifBanner();
   }
 
   async function loadAllData() {
@@ -93,11 +165,17 @@
         Store.getProducts(),
         Store.getAllCustomers(),
       ]);
+      const prevIds = state.lastKnownOrderIds;
+      const hadLoadedBefore = prevIds.size > 0;
       state.shopSettings = shopSettings;
       state.showcase = showcase;
       state.orders = orders;
       state.products = products;
       state.customers = customers;
+      const addedOrders = hadLoadedBefore
+        ? orders.filter((o) => !prevIds.has(o.id) && o.status === "new")
+        : [];
+      state.lastKnownOrderIds = new Set(orders.map((o) => o.id));
       applyShopSettingsUI();
 
       updateNewOrderBadge();
@@ -109,8 +187,10 @@
       }
       if (state.activeTab === "qr") renderQrPanel();
       if (state.activeTab === "settings") renderSettingsPanel();
+      return addedOrders;
     } catch (err) {
       U.showToast("Lỗi tải dữ liệu: " + err.message, "error");
+      return [];
     }
   }
 
@@ -1074,23 +1154,66 @@
       btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
     });
 
-    // Âm báo đơn mới
-    document.getElementById("toggle-sound-btn").addEventListener("click", () => {
+    // Âm báo + Thông báo hệ thống + Rung điện thoại
+    document.getElementById("toggle-sound-btn").addEventListener("click", async () => {
       state.soundEnabled = !state.soundEnabled;
       document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔔" : "🔕";
       document.getElementById("sound-label").textContent = state.soundEnabled
         ? "Báo đơn: Bật"
         : "Báo đơn: Tắt";
-      if (state.soundEnabled) U.playNewOrderChime();
+      if (state.soundEnabled) {
+        U.playNewOrderChime();
+        U.vibrateDevice([150, 80, 150]);
+        const perm = await U.requestNotificationPermission();
+        syncNotifBanner();
+        if (perm === "granted") {
+          U.showToast("🔔 Đã bật chuông, rung & thông báo hệ thống khi có đơn mới!");
+        } else if (perm === "denied") {
+          U.showToast("🔔 Đã bật chuông & rung (trình duyệt đang chặn thông báo nổi).", "warning");
+        } else {
+          U.showToast("🔔 Đã bật chuông & rung báo đơn mới!");
+        }
+      } else {
+        stopTitleFlash();
+        U.showToast("🔕 Đã tạm tắt báo đơn mới");
+      }
+    });
+
+    document.getElementById("btn-enable-sys-notif")?.addEventListener("click", async () => {
+      const perm = await U.requestNotificationPermission();
+      syncNotifBanner();
+      if (perm === "granted") {
+        U.playNewOrderChime();
+        U.vibrateDevice([150, 80, 150]);
+        await U.showSystemNotification({
+          title: `✓ Đã bật báo đơn — ${state.shopSettings?.shop_name || CFG.shopName}`,
+          body: "Khi có khách đặt thịt bò, thiết bị sẽ hiện thông báo nổi, đổ chuông và rung ngay!",
+          tag: "beef-notif-test",
+        });
+        U.showToast("✓ Đã bật thông báo hệ thống thành công!");
+      } else if (perm === "denied") {
+        U.showToast("Bạn đã từ chối quyền thông báo — hãy bật lại trong Cài đặt trình duyệt.", "warning");
+      }
+    });
+
+    document.getElementById("btn-dismiss-notif-banner")?.addEventListener("click", () => {
+      sessionStorage.setItem("beef_admin_notif_dismissed", "1");
+      syncNotifBanner();
+    });
+
+    // Dừng nhấp nháy tiêu đề khi Chủ shop bấm xem trang
+    window.addEventListener("focus", stopTitleFlash);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") stopTitleFlash();
     });
 
     // Lắng nghe đơn hàng mới realtime / tab khác
     Store.subscribeOrders(async (isNew) => {
       if (!state.ownerSession) return;
-      await loadAllData();
-      if (isNew) {
-        if (state.soundEnabled) U.playNewOrderChime();
-        U.showToast("🔔 Có đơn đặt thịt bò mới!", "warning");
+      const addedOrders = await loadAllData();
+      if (isNew || addedOrders.length > 0) {
+        const newestOrder = addedOrders[0] || state.orders.find((o) => o.status === "new") || null;
+        await triggerNewOrderAlert(newestOrder);
       }
     });
 

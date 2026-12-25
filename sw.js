@@ -3,7 +3,7 @@
  * Chiến lược Network-First: luôn ưu tiên lấy giá & đơn hàng mới nhất từ mạng,
  * đồng thời đáp ứng đầy đủ chuẩn cài đặt App lên màn hình chính trên Android & iOS.
  */
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.2";
 const CACHE_NAME = `beef-pwa-${APP_VERSION}`;
 const PRECACHE_URLS = [
   "./",
@@ -52,6 +52,23 @@ self.addEventListener("message", (event) => {
   } else if (event.data?.type === "GET_VERSION" && event.ports?.[0]) {
     event.ports[0].postMessage({ version: APP_VERSION });
   }
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "./admin.html";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.includes("admin") && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
 });
 
 self.addEventListener("fetch", (event) => {
