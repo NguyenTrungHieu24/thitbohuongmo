@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7efe8"/>
+      <stop offset="100%" stop-color="#e9d8c8"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c8925e"/>
+      <stop offset="100%" stop-color="#966134"/>
+    </linearGradient>
+    <radialGradient id="shank" cx="45%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#d42b33"/>
+      <stop offset="65%" stop-color="#9b161d"/>
+      <stop offset="100%" stop-color="#6e0d12"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#3c2214" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <circle cx="320" cy="245" r="195" fill="url(#wood)" filter="url(#sh)"/>
+  <circle cx="320" cy="245" r="180" fill="none" stroke="#e4bc92" stroke-opacity="0.4" stroke-width="3"/>
+
+  <!-- Bap bo hoa (marbled beef shank cross-sections) -->
+  <g filter="url(#sh)">
+    <ellipse cx="268" cy="228" rx="112" ry="86" fill="#f7e4da" transform="rotate(-12 268 228)"/>
+    <ellipse cx="268" cy="228" rx="102" ry="76" fill="url(#shank)" transform="rotate(-12 268 228)"/>
+    <!-- Signature flower-tendon veins (vân hoa bắp bò) -->
+    <g stroke="#fff1e8" stroke-opacity="0.82" fill="none" stroke-linecap="round">
+      <path d="M196 226 Q256 184 340 218" stroke-width="5"/>
+      <path d="M214 268 Q272 224 344 252" stroke-width="4.5"/>
+      <path d="M242 170 Q268 228 248 292" stroke-width="4.5"/>
+      <path d="M294 176 Q282 232 308 286" stroke-width="4"/>
+      <circle cx="268" cy="228" r="16" stroke-width="3.5" stroke-opacity="0.7"/>
+    </g>
+    <ellipse cx="242" cy="196" rx="34" ry="12" fill="#ffffff" fill-opacity="0.16" transform="rotate(-22 242 196)"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <ellipse cx="386" cy="296" rx="92" ry="70" fill="#f7e4da" transform="rotate(14 386 296)"/>
+    <ellipse cx="386" cy="296" rx="83" ry="61" fill="url(#shank)" transform="rotate(14 386 296)"/>
+    <g stroke="#fff1e8" stroke-opacity="0.8" fill="none" stroke-linecap="round">
+      <path d="M326 294 Q384 264 448 302" stroke-width="4.5"/>
+      <path d="M342 326 Q390 296 442 324" stroke-width="4"/>
+      <path d="M376 248 Q388 296 368 346" stroke-width="4"/>
+    </g>
+  </g>
+
+  <!-- Ginger & herb garnish -->
+  <g>
+    <circle cx="445" cy="166" r="22" fill="#e9c878" stroke="#c79e4a" stroke-width="3"/>
+    <circle cx="445" cy="166" r="14" fill="#f4dc9a"/>
+    <path d="M168 326 Q196 300 226 308" stroke="#2f7440" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="188" cy="312" rx="13" ry="5.5" fill="#469959" transform="rotate(-30 188 312)"/>
+    <ellipse cx="208" cy="316" rx="12" ry="5" fill="#3a864c" transform="rotate(15 208 316)"/>
+  </g>
+</svg>

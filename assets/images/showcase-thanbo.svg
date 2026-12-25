@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6eee7"/>
+      <stop offset="100%" stop-color="#e7d6c7"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#36312e"/>
+      <stop offset="100%" stop-color="#1d1a18"/>
+    </linearGradient>
+    <linearGradient id="steak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d82d35"/>
+      <stop offset="55%" stop-color="#a2161d"/>
+      <stop offset="100%" stop-color="#760e14"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#140c09" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <rect x="64" y="76" width="512" height="328" rx="28" fill="url(#slate)" filter="url(#sh)"/>
+  <rect x="78" y="90" width="484" height="300" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Two thick fresh tenderloin steaks -->
+  <g filter="url(#sh)">
+    <path d="M138 228 C134 156 206 128 286 138 C356 146 392 188 384 242 C376 298 310 332 232 324 C168 316 140 278 138 228 Z" fill="#f7e3d9"/>
+    <path d="M148 228 C145 166 210 140 284 148 C346 156 378 192 372 240 C364 290 304 320 234 312 C176 306 150 272 148 228 Z" fill="url(#steak)"/>
+    <path d="M182 214 Q248 188 332 218" stroke="#fdeae0" stroke-opacity="0.55" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M196 262 Q264 244 334 268" stroke="#fdeae0" stroke-opacity="0.45" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="242" cy="186" rx="52" ry="14" fill="#ffffff" fill-opacity="0.16" transform="rotate(-8 242 186)"/>
+  </g>
+
+  <g filter="url(#sh)">
+    <ellipse cx="446" cy="274" rx="88" ry="72" fill="#f7e3d9" transform="rotate(-10 446 274)"/>
+    <ellipse cx="446" cy="274" rx="80" ry="64" fill="url(#steak)" transform="rotate(-10 446 274)"/>
+    <path d="M394 268 Q446 244 498 272" stroke="#fdeae0" stroke-opacity="0.55" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="430" cy="244" rx="32" ry="10" fill="#ffffff" fill-opacity="0.15" transform="rotate(-14 430 244)"/>
+  </g>
+
+  <!-- Rosemary & coarse sea salt -->
+  <g>
+    <path d="M396 152 Q448 138 504 156" stroke="#3c8b4e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="418" cy="144" rx="14" ry="4" fill="#54ac67" transform="rotate(-24 418 144)"/>
+    <ellipse cx="446" cy="140" rx="14" ry="4" fill="#469b58" transform="rotate(-12 446 140)"/>
+    <ellipse cx="474" cy="144" rx="14" ry="4" fill="#54ac67" transform="rotate(10 474 144)"/>
+    <ellipse cx="436" cy="158" rx="13" ry="4" fill="#3a834a" transform="rotate(24 436 158)"/>
+    <ellipse cx="468" cy="160" rx="13" ry="4" fill="#469b58" transform="rotate(28 468 160)"/>
+    <circle cx="156" cy="346" r="4" fill="#f7f3ee" fill-opacity="0.85"/>
+    <circle cx="174" cy="356" r="3" fill="#f7f3ee" fill-opacity="0.7"/>
+    <circle cx="190" cy="344" r="3.5" fill="#f7f3ee" fill-opacity="0.75"/>
+  </g>
+</svg>

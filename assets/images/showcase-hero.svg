@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b1614"/>
+      <stop offset="50%" stop-color="#5c1b1b"/>
+      <stop offset="100%" stop-color="#240d0c"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c99562"/>
+      <stop offset="50%" stop-color="#b47b47"/>
+      <stop offset="100%" stop-color="#8b572d"/>
+    </linearGradient>
+    <linearGradient id="meat1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c8282f"/>
+      <stop offset="55%" stop-color="#9b151c"/>
+      <stop offset="100%" stop-color="#700d13"/>
+    </linearGradient>
+    <linearGradient id="meat2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4353c"/>
+      <stop offset="100%" stop-color="#86141a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffdec2" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffdec2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#140706" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Warm dark butcher backdrop -->
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#glow)"/>
+
+  <!-- Subtle diagonal wood grain lines -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="2">
+    <line x1="0" y1="80" x2="960" y2="80"/>
+    <line x1="0" y1="180" x2="960" y2="180"/>
+    <line x1="0" y1="280" x2="960" y2="280"/>
+    <line x1="0" y1="380" x2="960" y2="380"/>
+    <line x1="0" y1="480" x2="960" y2="480"/>
+  </g>
+
+  <!-- Wooden butcher block -->
+  <g filter="url(#shadow)">
+    <rect x="95" y="105" width="770" height="330" rx="34" fill="url(#board)"/>
+    <rect x="111" y="121" width="738" height="298" rx="24" fill="none" stroke="#e4b98c" stroke-opacity="0.35" stroke-width="3"/>
+    <!-- Wood grain subtle curves -->
+    <path d="M120 175 Q480 155 840 180" fill="none" stroke="#7d4a22" stroke-opacity="0.22" stroke-width="3"/>
+    <path d="M120 265 Q480 285 840 255" fill="none" stroke="#7d4a22" stroke-opacity="0.2" stroke-width="3"/>
+    <path d="M120 355 Q480 340 840 368" fill="none" stroke="#7d4a22" stroke-opacity="0.2" stroke-width="3"/>
+  </g>
+
+  <!-- Main Fresh Beef Cut (Ribeye / Tenderloin slab) -->
+  <g filter="url(#shadow)">
+    <path d="M200 265 C195 190 280 150 390 160 C490 170 555 215 545 280 C535 348 445 385 335 375 C235 365 204 322 200 265 Z" fill="#f7e3d8"/>
+    <path d="M214 265 C210 202 288 166 388 175 C478 184 536 223 528 278 C518 336 438 368 338 360 C248 352 218 314 214 265 Z" fill="url(#meat1)"/>
+    <!-- Delicate natural marbling -->
+    <g stroke="#fde9df" stroke-opacity="0.65" fill="none" stroke-linecap="round">
+      <path d="M250 245 Q310 220 360 250 T475 245" stroke-width="5"/>
+      <path d="M270 295 Q345 268 415 305 T495 292" stroke-width="4.5"/>
+      <path d="M310 200 Q340 240 320 315" stroke-width="3.5" stroke-opacity="0.5"/>
+      <path d="M405 195 Q425 250 395 335" stroke-width="3.5" stroke-opacity="0.5"/>
+      <path d="M255 322 Q320 330 375 340" stroke-width="3" stroke-opacity="0.45"/>
+    </g>
+    <!-- Fresh glossy highlight -->
+    <ellipse cx="330" cy="222" rx="68" ry="18" fill="#ffffff" fill-opacity="0.14" transform="rotate(-8 330 222)"/>
+  </g>
+
+  <!-- Sliced fresh beef pieces on the right -->
+  <g filter="url(#shadow)">
+    <rect x="575" y="178" width="210" height="58" rx="26" fill="#f6e0d4" transform="rotate(-6 680 207)"/>
+    <rect x="584" y="185" width="192" height="44" rx="20" fill="url(#meat2)" transform="rotate(-6 680 207)"/>
+    <path d="M605 212 Q675 195 755 202" stroke="#fde8de" stroke-opacity="0.65" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+    <rect x="585" y="250" width="212" height="58" rx="26" fill="#f6e0d4" transform="rotate(-3 691 279)"/>
+    <rect x="594" y="257" width="194" height="44" rx="20" fill="url(#meat2)" transform="rotate(-3 691 279)"/>
+    <path d="M615 280 Q690 268 765 278" stroke="#fde8de" stroke-opacity="0.65" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+    <rect x="572" y="322" width="210" height="56" rx="26" fill="#f6e0d4" transform="rotate(2 677 350)"/>
+    <rect x="581" y="329" width="192" height="42" rx="20" fill="url(#meat2)" transform="rotate(2 677 350)"/>
+    <path d="M602 348 Q680 356 755 344" stroke="#fde8de" stroke-opacity="0.6" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Fresh green herb sprigs & peppercorns -->
+  <g>
+    <path d="M160 360 Q185 320 220 300" stroke="#2f6f3e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="176" cy="332" rx="12" ry="5" fill="#439355" transform="rotate(-35 176 332)"/>
+    <ellipse cx="198" cy="316" rx="12" ry="5" fill="#4ea461" transform="rotate(-25 198 316)"/>
+    <ellipse cx="188" cy="348" rx="11" ry="4.5" fill="#3a814b" transform="rotate(20 188 348)"/>
+    <ellipse cx="212" cy="331" rx="11" ry="4.5" fill="#439355" transform="rotate(15 212 331)"/>
+
+    <circle cx="536" cy="378" r="5" fill="#2c1d18"/>
+    <circle cx="552" cy="388" r="4" fill="#3b2822"/>
+    <circle cx="522" cy="390" r="3.5" fill="#2c1d18"/>
+    <circle cx="808" cy="166" r="4.5" fill="#f7f3ee" fill-opacity="0.85"/>
+    <circle cx="822" cy="178" r="3" fill="#f7f3ee" fill-opacity="0.7"/>
+  </g>
+</svg>

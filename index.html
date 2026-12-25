@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đặt Thịt Bò Tươi Sạch - Quét QR Đặt Ngay</title>
+  <meta name="theme-color" content="#9b1c22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Thịt Bò Tươi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: "#fdf2f2",
+              100: "#fde8e8",
+              200: "#fbd5d5",
+              600: "#b91c1c",
+              700: "#9b1c22",
+              800: "#751318",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Thư viện Supabase (chỉ kích hoạt khi bạn điền url & anonKey trong config/shop.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="min-h-screen pb-28 selection:bg-brand-100 selection:text-brand-800">
+  <!-- Header cố định -->
+  <header class="sticky top-0 z-30 bg-brand-700 text-white shadow-md">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
+      <div class="min-w-0 flex items-center gap-2.5">
+        <img src="assets/icons/icon-192.png" alt="Logo"
+          class="w-9 h-9 rounded-xl shadow-xs shrink-0 border border-white/20" />
+        <div class="min-w-0">
+          <h1 id="shop-name-header" class="font-extrabold text-sm sm:text-base truncate leading-tight">Thịt Bò Tươi Sạch
+          </h1>
+          <p id="shop-tagline-header" class="text-[11px] text-white/80 truncate mt-0.5">Bò tươi mổ sáng mỗi ngày • Thái
+            theo yêu cầu</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="header-login-btn" type="button"
+          class="inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs transition">
+          <span>👤</span><span>Đăng nhập</span>
+        </button>
+        <button id="btn-install-app" type="button"
+          class="inline-flex items-center gap-1 bg-white hover:bg-brand-50 text-brand-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs transition">
+          <span>⬇</span><span class="hidden sm:inline">Cài App</span><span class="sm:hidden">App</span>
+        </button>
+        <a id="header-call-btn" href="#"
+          class="hidden inline-flex items-center justify-center w-8 h-8 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl transition"
+          title="Gọi chủ cửa hàng">
+          <span>📞</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Thanh hiển thị thông tin tài khoản khách đang đăng nhập -->
+    <div id="customer-banner" class="hidden bg-brand-800/80 border-t border-white/10">
+      <div class="max-w-lg mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <div class="truncate text-white/90">
+          <span class="opacity-75">Giao tới:</span>
+          <strong id="banner-customer-name" class="font-semibold"></strong>
+          <span class="opacity-60 mx-1">•</span>
+          <span id="banner-customer-address" class="opacity-90"></span>
+        </div>
+        <button id="banner-edit-profile"
+          class="text-amber-200 hover:text-white font-semibold shrink-0 underline underline-offset-2">
+          Đổi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+    <!-- TAB 1: TRANG CHỦ TRƯNG BÀY & THỰC ĐƠN ĐẶT THỊT -->
+    <section id="view-menu" class="space-y-4">
+      <!-- Khu vực Trưng bày Trang chủ (Demo mặc định, Chủ cửa hàng chỉnh sửa ảnh thật trong Admin) -->
+      <div id="home-showcase" class="space-y-3"></div>
+
+      <!-- Tìm kiếm -->
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+        <input id="menu-search" type="search" placeholder="Tìm loại thịt (VD: bắp bò, thăn, ba chỉ, gân...)"
+          class="w-full pl-10 pr-4 py-2.5 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700 shadow-sm" />
+      </div>
+
+      <!-- Bộ lọc danh mục -->
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Danh sách sản phẩm thịt bò -->
+      <div id="product-grid" class="grid grid-cols-1 gap-3.5"></div>
+    </section>
+
+    <!-- TAB 2: ĐƠN HÀNG CỦA TÔI -->
+    <section id="view-orders" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-stone-900">Đơn hàng của tôi</h2>
+          <p class="text-xs text-stone-500">Theo dõi trạng thái đơn đặt thịt của bạn</p>
+        </div>
+        <button id="refresh-my-orders"
+          class="text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-200">
+          ↻ Làm mới
+        </button>
+      </div>
+      <div id="my-orders-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: TÀI KHOẢN CỦA TÔI -->
+    <section id="view-profile" class="hidden space-y-4">
+      <!-- Khung dành cho khách chưa đăng nhập -->
+      <div id="profile-guest-card"
+        class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-3xl">
+          👤</div>
+        <div>
+          <h2 class="font-extrabold text-base text-stone-900">Chào mừng bạn ghé cửa hàng!</h2>
+          <p class="text-xs text-stone-500 mt-1">Bạn có thể xem thực đơn thoải mái. Đăng nhập để lưu địa chỉ giao thịt,
+            xem lịch sử đơn hoặc quản lý cửa hàng.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="guest-btn-customer-login" type="button"
+            class="w-full py-3 px-4 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>🛒</span><span>Đăng nhập Khách hàng</span>
+          </button>
+          <button id="guest-btn-owner-login" type="button"
+            class="w-full py-3 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>🏪</span><span>Đăng nhập Chủ cửa hàng</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung dành cho khách đã đăng nhập -->
+      <div id="profile-logged-in-card" class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl font-extrabold"
+            id="profile-avatar">
+            K
+          </div>
+          <div>
+            <h2 class="font-bold text-base text-stone-900" id="profile-display-name">Khách hàng</h2>
+            <p class="text-xs text-stone-500" id="profile-display-phone"></p>
+          </div>
+        </div>
+
+        <form id="profile-edit-form" class="space-y-3 pt-2 border-t border-stone-100">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Họ và tên</label>
+            <input id="profile-input-name" type="text" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Địa chỉ giao hàng mặc định</label>
+            <textarea id="profile-input-address" rows="2" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Đổi mã PIN đăng nhập (để trống nếu giữ
+              nguyên)</label>
+            <input id="profile-input-pin" type="password" inputmode="numeric" maxlength="6"
+              placeholder="Nhập mã PIN mới nếu muốn đổi"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 bg-brand-700 hover:bg-brand-800 text-white font-semibold rounded-xl text-sm transition">
+            Lưu thông tin tài khoản
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+          <button id="profile-switch-owner-btn" type="button"
+            class="text-xs font-semibold text-stone-600 hover:text-stone-900 px-3 py-1.5 rounded-lg bg-stone-100">
+            🏪 Chế độ Chủ cửa hàng
+          </button>
+          <button id="btn-logout-customer"
+            class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-lg bg-red-50">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 text-xs text-stone-600 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-bold text-stone-800 text-sm">Thông tin cửa hàng</div>
+          <button id="profile-install-app-btn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 font-bold text-xs">
+            ⬇ Cài App lên máy
+          </button>
+        </div>
+        <p>📍 <span id="shop-info-address"></span></p>
+        <p>🕒 <span id="shop-info-hours"></span></p>
+        <p>📞 <a id="shop-info-phone" href="#" class="text-brand-700 font-semibold underline"></a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thanh Giỏ hàng nổi trên menu dưới -->
+  <div id="floating-cart-bar" class="hidden fixed bottom-16 left-0 right-0 z-30 px-4 pb-2 pointer-events-none">
+    <div class="max-w-lg mx-auto pointer-events-auto">
+      <button id="open-cart-btn"
+        class="w-full bg-stone-900 hover:bg-stone-800 text-white rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-3 animate-slide-up">
+        <div class="flex items-center gap-3">
+          <span class="bg-brand-700 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg" id="cart-bar-count">0
+            món</span>
+          <div class="text-left">
+            <div class="text-xs text-stone-300" id="cart-bar-kg">0 kg</div>
+            <div class="text-sm font-extrabold" id="cart-bar-total">0đ</div>
+          </div>
+        </div>
+        <span class="text-sm font-bold text-amber-300 flex items-center gap-1">
+          Đặt hàng →
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Thanh điều hướng dưới cùng (Mobile-first) -->
+  <nav
+    class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-stone-200 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button data-nav="menu"
+        class="nav-tab flex flex-col items-center justify-center gap-0.5 text-brand-700 font-bold text-xs">
+        <span class="text-lg">🥩</span>
+        <span>Đặt thịt</span>
+      </button>
+      <button data-nav="orders"
+        class="nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium text-xs relative">
+        <span class="text-lg">📋</span>
+        <span>Đơn của tôi</span>
+        <span id="nav-orders-badge"
+          class="hidden absolute top-2 right-1/4 bg-brand-700 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+      </button>
+      <button data-nav="profile"
+        class="nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-medium text-xs">
+        <span class="text-lg">👤</span>
+        <span>Tài khoản</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: ĐĂNG NHẬP 2 CHẾ ĐỘ RIÊNG BIỆT (KHÁCH HÀNG / CHỦ CỬA HÀNG) -->
+  <div id="auth-modal"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div
+      class="relative bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-slide-up">
+      <button id="auth-close" type="button"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center transition"
+        title="Đóng để xem tiếp">✕</button>
+
+      <div class="text-center mb-4">
+        <div
+          class="w-12 h-12 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-2xl mb-2">
+          🥩</div>
+        <h2 id="auth-shop-name" class="text-lg font-extrabold text-stone-900">Thịt Bò Tươi Sạch</h2>
+        <p id="auth-subtitle" class="text-xs text-stone-500 mt-0.5">Chọn chế độ đăng nhập phù hợp với bạn</p>
+      </div>
+
+      <!-- Thông báo khi bấm mua hàng nhưng chưa đăng nhập -->
+      <div id="auth-checkout-notice"
+        class="hidden mb-3.5 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 font-medium">
+        🛒 Vui lòng đăng nhập hoặc tạo tài khoản Khách hàng để xác nhận đặt thịt & lưu địa chỉ giao hàng.
+      </div>
+
+      <!-- CHUYỂN 2 CHẾ ĐỘ ĐĂNG NHẬP RIÊNG BIỆT: KHÁCH HÀNG vs CHỦ CỬA HÀNG -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="auth-role-customer" type="button"
+          class="p-2.5 rounded-2xl border-2 border-brand-700 bg-brand-50 text-brand-700 text-left transition">
+          <div class="text-xs font-extrabold flex items-center gap-1.5"><span>🛒</span><span>Khách hàng</span></div>
+          <div class="text-[10px] opacity-80 mt-0.5">Đặt thịt & theo dõi đơn</div>
+        </button>
+        <button id="auth-role-owner" type="button"
+          class="p-2.5 rounded-2xl border-2 border-stone-200 bg-white text-stone-600 hover:border-stone-300 text-left transition">
+          <div class="text-xs font-extrabold flex items-center gap-1.5"><span>🏪</span><span>Chủ cửa hàng</span></div>
+          <div class="text-[10px] opacity-80 mt-0.5">Quản lý đơn, giá & ảnh</div>
+        </button>
+      </div>
+
+      <!-- ================= CHẾ ĐỘ 1: KHÁCH HÀNG ================= -->
+      <div id="auth-customer-panel">
+        <!-- Chuyển tab Đăng ký / Đăng nhập -->
+        <div class="grid grid-cols-2 bg-stone-100 p-1 rounded-xl mb-4">
+          <button id="auth-tab-register" type="button"
+            class="py-2 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-xs transition">
+            Tạo tài khoản mới
+          </button>
+          <button id="auth-tab-login" type="button"
+            class="py-2 rounded-lg text-xs font-semibold text-stone-600 transition">
+            Đã có tài khoản
+          </button>
+        </div>
+
+        <!-- Form Đăng ký Khách hàng -->
+        <form id="register-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Họ và tên <span
+                class="text-red-600">*</span></label>
+            <input id="reg-name" type="text" required placeholder="VD: Vui lòng đặt tên..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Số điện thoại <span
+                class="text-red-600">*</span></label>
+            <input id="reg-phone" type="tel" inputmode="tel" required placeholder="VD: Nhập số điện thoại..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Địa chỉ giao hàng <span
+                class="text-red-600">*</span></label>
+            <textarea id="reg-address" rows="2" required placeholder="Số nhà, ngõ/đường, xã..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Mã PIN 4 số (tùy chọn)</label>
+            <input id="reg-pin" type="password" inputmode="numeric" maxlength="6"
+              placeholder="Để trống nếu muốn đăng nhập nhanh bằng SĐT"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Tạo tài khoản & Tiếp tục →
+          </button>
+        </form>
+
+        <!-- Form Đăng nhập Khách hàng -->
+        <form id="login-form" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Số điện thoại đã đăng ký <span
+                class="text-red-600">*</span></label>
+            <input id="login-phone" type="tel" inputmode="tel" required placeholder="Nhập số điện thoại của bạn"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Mã PIN (nếu bạn có đặt trước đó)</label>
+            <input id="login-pin" type="password" inputmode="numeric" maxlength="6"
+              placeholder="Nhập mã PIN (hoặc để trống)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-700/30 focus:border-brand-700" />
+          </div>
+          <button type="submit"
+            class="w-full py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Đăng nhập Khách hàng
+          </button>
+        </form>
+      </div>
+
+      <!-- ================= CHẾ ĐỘ 2: CHỦ CỬA HÀNG ================= -->
+      <div id="auth-owner-panel" class="hidden space-y-3">
+        <div class="bg-stone-900 text-white rounded-xl px-3.5 py-2.5 text-[11px] flex items-center gap-2">
+          <span>🔐</span>
+          <span>Khu vực quản trị riêng — tách biệt hoàn toàn với tài khoản khách hàng.</span>
+        </div>
+
+        <!-- Nếu Chủ cửa hàng đã đăng nhập sẵn trong phiên này -->
+        <div id="owner-already-logged-box"
+          class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-3">
+          <div class="text-xs font-bold text-emerald-900">
+            Bạn đang đăng nhập Chủ cửa hàng: <span id="owner-active-name"></span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="admin.html"
+              class="w-full py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs transition block">
+              Vào trang Quản trị Chủ cửa hàng →
+            </a>
+            <button id="owner-modal-logout-btn" type="button"
+              class="text-xs font-semibold text-red-600 hover:underline">
+              Đăng xuất phiên Chủ cửa hàng
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Thiết lập Chủ shop lần đầu (chế độ cục bộ khi chưa có tài khoản chủ) -->
+        <form id="owner-modal-setup-form" class="hidden space-y-3">
+          <p class="text-xs text-stone-600 font-medium">Lần đầu sử dụng — hãy tạo tài khoản quản trị riêng cho Chủ cửa
+            hàng:</p>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Tên cửa hàng thịt bò <span
+                class="text-red-600">*</span></label>
+            <input id="om-setup-shop-name" type="text" required placeholder="VD: Thịt Bò Tươi Hương Mơ"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Số điện thoại / Hotline <span
+                class="text-red-600">*</span></label>
+            <input id="om-setup-shop-phone" type="tel" required placeholder="VD: 0982649485"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Tên đăng nhập Chủ cửa hàng <span
+                class="text-red-600">*</span></label>
+            <input id="om-setup-username" type="text" required placeholder="VD: chushop"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Mật khẩu quản trị (tối thiểu 6 ký tự) <span
+                class="text-red-600">*</span></label>
+            <input id="om-setup-password" type="password" minlength="6" required placeholder="Tạo mật khẩu riêng..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-stone-900" />
+          </div>
+          <button id="om-setup-submit" type="submit"
+            class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Tạo tài khoản Chủ cửa hàng & Vào quản lý →
+          </button>
+        </form>
+
+        <!-- Form Đăng nhập Chủ cửa hàng -->
+        <form id="owner-modal-login-form" class="space-y-3">
+          <div>
+            <label id="om-login-id-label" class="block text-xs font-bold text-stone-700 mb-1">Tên đăng nhập Chủ cửa
+              hàng</label>
+            <input id="om-login-username" type="text" autocomplete="username" required
+              placeholder="Nhập tài khoản chủ shop..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Mật khẩu</label>
+            <input id="om-login-password" type="password" autocomplete="current-password" required
+              placeholder="Nhập mật khẩu..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold focus:outline-none focus:border-stone-900" />
+          </div>
+          <button id="om-login-submit" type="submit"
+            class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Đăng nhập Chủ cửa hàng →
+          </button>
+        </form>
+      </div>
+
+      <div class="text-center mt-4 pt-3 border-t border-stone-100">
+        <button id="auth-browse-guest-btn" type="button"
+          class="text-xs font-semibold text-stone-500 hover:text-brand-700 underline underline-offset-2">
+          Tiếp tục xem trang chủ chưa cần đăng nhập
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHỌN SỐ KG & KIỂU SƠ CHẾ CHO TỪNG LOẠI THỊT -->
+  <div id="product-modal"
+    class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div
+      class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col animate-slide-up">
+      <div class="relative">
+        <img id="pm-img" src="" alt="" class="w-full h-52 object-cover bg-stone-100" />
+        <button id="pm-close"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <h3 id="pm-name" class="text-lg font-extrabold text-stone-900"></h3>
+          <p id="pm-price" class="text-base font-extrabold text-brand-700 mt-0.5"></p>
+          <p id="pm-desc" class="text-xs text-stone-500 mt-1"></p>
+        </div>
+
+        <!-- Chọn số kg -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-stone-700 uppercase tracking-wide">Chọn số lượng (<span
+                id="pm-unit-label">kg</span>)</label>
+            <span class="text-xs text-stone-500">Có thể chỉnh lẻ từng lạng</span>
+          </div>
+          <div id="pm-quick-weights" class="grid grid-cols-4 gap-2"></div>
+          <div class="flex items-center justify-between gap-3 bg-stone-50 border border-stone-200 rounded-xl p-2 mt-2">
+            <button id="pm-dec" type="button"
+              class="w-10 h-10 rounded-lg bg-white border border-stone-200 font-extrabold text-lg text-stone-700 active:scale-95">−</button>
+            <div class="flex items-baseline gap-1.5">
+              <input id="pm-kg-input" type="number" step="0.1" min="0.1" value="1"
+                class="w-20 text-center font-extrabold text-xl bg-transparent focus:outline-none text-stone-900" />
+              <span id="pm-unit-inline" class="text-sm font-semibold text-stone-500">kg</span>
+            </div>
+            <button id="pm-inc" type="button"
+              class="w-10 h-10 rounded-lg bg-white border border-stone-200 font-extrabold text-lg text-stone-700 active:scale-95">+</button>
+          </div>
+        </div>
+
+        <!-- Kiểu thái / sơ chế -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold text-stone-700 uppercase tracking-wide">Yêu cầu sơ chế / thái thịt</label>
+          <div id="pm-prep-styles" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-stone-100 bg-white">
+        <button id="pm-add-btn" type="button"
+          class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-xl text-sm shadow-md flex items-center justify-between px-4 transition">
+          <span>Thêm vào giỏ hàng</span>
+          <span id="pm-subtotal" class="font-extrabold">0đ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GIỎ HÀNG & ĐẶT HÀNG -->
+  <div id="cart-modal"
+    class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div
+      class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[93vh] flex flex-col animate-slide-up">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-stone-900">Xác nhận đặt thịt bò</h3>
+          <p class="text-xs text-stone-500" id="cart-modal-subtitle">Kiểm tra số kg & ngày giao hàng</p>
+        </div>
+        <button id="cart-close" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
+      </div>
+
+      <form id="checkout-form" class="p-5 overflow-y-auto space-y-4">
+        <!-- Danh sách món trong giỏ -->
+        <div id="cart-items-list" class="space-y-2.5"></div>
+
+        <!-- Hình thức nhận hàng -->
+        <div class="space-y-2 pt-2 border-t border-stone-100">
+          <label class="block text-xs font-bold text-stone-700 uppercase">Hình thức nhận hàng</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="delivery_type" value="delivery" checked class="peer sr-only" />
+              <div
+                class="p-2.5 text-center rounded-xl border border-stone-200 text-xs font-bold text-stone-600 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-700">
+                🚚 Giao tận nơi
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="delivery_type" value="pickup" class="peer sr-only" />
+              <div
+                class="p-2.5 text-center rounded-xl border border-stone-200 text-xs font-bold text-stone-600 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-700">
+                🏪 Lấy tại quầy
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Thông tin người nhận (tự điền từ tài khoản) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Tên người nhận</label>
+            <input id="co-name" type="text" required
+              class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Số điện thoại</label>
+            <input id="co-phone" type="tel" required
+              class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-700" />
+          </div>
+        </div>
+
+        <div id="co-address-wrap">
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Địa chỉ giao hàng</label>
+          <textarea id="co-address" rows="2" required
+            class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-700"></textarea>
+        </div>
+
+        <!-- Ngày & Khung giờ giao -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-stone-700 uppercase">Ngày & Giờ nhận thịt</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="co-date-today"
+              class="py-2 rounded-xl border text-xs font-bold border-brand-700 bg-brand-50 text-brand-700">Hôm
+              nay</button>
+            <button type="button" id="co-date-tomorrow"
+              class="py-2 rounded-xl border text-xs font-semibold border-stone-200 text-stone-600">Ngày mai</button>
+            <input id="co-date-input" type="date" required
+              class="px-2 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700" />
+          </div>
+          <select id="co-slot"
+            class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-brand-700"></select>
+        </div>
+
+        <!-- Thanh toán -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-stone-700 uppercase">Phương thức thanh toán</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="payment_method" value="cod" checked class="peer sr-only" />
+              <div
+                class="p-2.5 text-center rounded-xl border border-stone-200 text-xs font-bold text-stone-600 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-700">
+                💵 Tiền mặt (COD)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="payment_method" value="transfer" class="peer sr-only" />
+              <div
+                class="p-2.5 text-center rounded-xl border border-stone-200 text-xs font-bold text-stone-600 peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-700">
+                🏦 Chuyển khoản QR
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Ghi chú -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Ghi chú cho chủ quầy (tùy chọn)</label>
+          <input id="co-note" type="text" placeholder="VD: Lấy miếng nhiều nạc, giao trước 10h, xin thêm gừng sả..."
+            class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-700" />
+        </div>
+
+        <!-- Tổng kết & Nút gửi đơn -->
+        <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200 space-y-1">
+          <div class="flex justify-between text-xs text-stone-600">
+            <span>Tổng khối lượng đặt:</span>
+            <strong id="co-total-kg">0 kg</strong>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-brand-700">
+            <span>Tạm tính:</span>
+            <span id="co-total-amount">0đ</span>
+          </div>
+          <p class="text-[11px] text-stone-400">* Tiền thực tế có thể chênh nhẹ vài nghìn nếu cân thịt tươi lệch vài
+            chục gram.</p>
+        </div>
+
+        <button id="co-submit-btn" type="submit"
+          class="w-full py-3.5 bg-brand-700 hover:bg-brand-800 text-white font-extrabold rounded-xl text-sm shadow-lg transition">
+          Xác nhận đặt hàng ngay
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ĐẶT HÀNG THÀNH CÔNG + MÃ VIETQR -->
+  <div id="success-modal"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+    <div
+      class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto text-center space-y-4 animate-slide-up">
+      <div
+        class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">
+        ✓</div>
+      <div>
+        <h3 class="text-xl font-extrabold text-stone-900">Đặt thịt thành công!</h3>
+        <p class="text-xs text-stone-500 mt-1">Chủ cửa hàng đã nhận được đơn hàng của bạn</p>
+        <div
+          class="inline-block mt-2 px-3 py-1 rounded-full bg-brand-50 text-brand-700 font-extrabold text-sm border border-brand-200"
+          id="success-order-code">#BO-0000</div>
+      </div>
+
+      <div id="success-order-summary"
+        class="text-left bg-stone-50 rounded-2xl p-3.5 text-xs space-y-1.5 border border-stone-200"></div>
+
+      <!-- Khung VietQR nếu chọn chuyển khoản -->
+      <div id="success-vietqr-box" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-4 space-y-2">
+        <div class="text-xs font-bold text-blue-900">Quét mã VietQR để chuyển khoản nhanh</div>
+        <img id="success-vietqr-img" src="" alt="Mã VietQR chuyển khoản"
+          class="w-52 mx-auto rounded-xl bg-white p-1.5 shadow-sm" />
+        <p class="text-[11px] text-blue-800" id="success-bank-info"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="success-view-orders"
+          class="py-2.5 rounded-xl border border-stone-300 font-bold text-xs text-stone-700">
+          Xem đơn của tôi
+        </button>
+        <button id="success-continue" class="py-2.5 rounded-xl bg-brand-700 text-white font-bold text-xs">
+          Đặt thêm món
+        </button>
+      </div>
+      <div id="success-contact-row" class="hidden flex items-center justify-center gap-3 pt-1">
+        <a id="success-call-link" href="#" class="text-xs font-semibold text-stone-600 hover:text-brand-700">📞 Gọi chủ
+          quầy</a>
+        <span class="text-stone-300">•</span>
+        <a id="success-zalo-link" href="#" target="_blank"
+          class="text-xs font-semibold text-blue-700 hover:underline">💬 Nhắn Zalo</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PHÓNG TO ẢNH THỊT BÒ CHỤP THỰC TẾ -->
+  <div id="lightbox-modal"
+    class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 animate-fade-in">
+    <div class="relative max-w-lg w-full">
+      <button id="lightbox-close"
+        class="absolute -top-11 right-0 text-white text-sm font-bold bg-white/15 px-3 py-1.5 rounded-lg">✕ Đóng</button>
+      <img id="lightbox-img" src="" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl" />
+      <p id="lightbox-caption" class="text-center text-white text-sm font-semibold mt-3"></p>
+    </div>
+  </div>
+
+  <!-- Nạp Scripts theo đúng thứ tự -->
+  <script src="config/shop.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/imageUtils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+
+</html>
